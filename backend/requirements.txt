@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+numpy
+pandas
+scikit-learn
+scipy
+pymongo
+motor
+bayesian-optimization
+torch
+pydantic
+pydantic-settings
+python-multipart
+python-dotenv
+aiofiles

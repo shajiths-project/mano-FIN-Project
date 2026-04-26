@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HyperAI — Agentic Hypertension Risk Assessment</title>
+  <meta name="description" content="Intelligent hypertension risk prediction using Echo State Networks, TFT, and Bayesian Optimization in a multi-agent AI framework." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">🫀</span>
+      <div>
+        <span class="logo-title">HyperAI</span>
+        <span class="logo-sub">Agentic Hypertension Risk Assessment</span>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <button class="nav-btn active" onclick="showSection('assess')" id="nav-assess">Risk Assessment</button>
+      <button class="nav-btn" onclick="showSection('metrics')" id="nav-metrics">Model Metrics</button>
+      <button class="nav-btn" onclick="showSection('about')" id="nav-about">Architecture</button>
+    </nav>
+    <div class="header-status">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">Connecting…</span>
+    </div>
+  </div>
+</header>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+  <!-- ════════════════════ ASSESSMENT SECTION ════════════════════ -->
+  <section id="section-assess" class="section active">
+    <div class="two-col">
+
+      <!-- LEFT — Input Form -->
+      <div class="card form-card">
+        <div class="card-header">
+          <h2>Patient Data Input</h2>
+          <span class="agent-badge">Agent 1: User Agent</span>
+        </div>
+
+        <form id="patientForm" onsubmit="submitPrediction(event)">
+
+          <div class="section-label">📌 Required Vitals</div>
+          <div class="form-grid">
+
+            <div class="field-group">
+              <label for="systolic_bp">Systolic BP <span class="unit">mmHg</span></label>
+              <input type="number" id="systolic_bp" name="systolic_bp" placeholder="120" min="60" max="250" required />
+              <div class="range-hint">Normal: 90–119</div>
+            </div>
+
+            <div class="field-group">
+              <label for="diastolic_bp">Diastolic BP <span class="unit">mmHg</span></label>
+              <input type="number" id="diastolic_bp" name="diastolic_bp" placeholder="80" min="40" max="150" required />
+              <div class="range-hint">Normal: 60–79</div>
+            </div>
+
+            <div class="field-group">
+              <label for="heart_rate">Heart Rate <span class="unit">bpm</span></label>
+              <input type="number" id="heart_rate" name="heart_rate" placeholder="75" min="30" max="200" required />
+              <div class="range-hint">Normal: 60–100</div>
+            </div>
+
+            <div class="field-group">
+              <label for="bmi">BMI <span class="unit">kg/m²</span></label>
+              <input type="number" id="bmi" name="bmi" placeholder="25.0" min="10" max="60" step="0.1" required />
+              <div class="range-hint">Normal: 18.5–24.9</div>
+            </div>
+
+            <div class="field-group">
+              <label for="age">Age <span class="unit">years</span></label>
+              <input type="number" id="age" name="age" placeholder="45" min="18" max="100" required />
+              <div class="range-hint">Range: 18–100</div>
+            </div>
+
+            <div class="field-group">
+              <label for="gender">Gender</label>
+              <select id="gender" name="gender" required>
+                <option value="">Select gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+
+            <div class="field-group full-width">
+              <label>Smoking Status</label>
+              <div class="radio-group">
+                <label class="radio-option">
+                  <input type="radio" name="smoking_status" value="never" checked />
+                  <span>Never</span>
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="smoking_status" value="former" />
+                  <span>Former</span>
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="smoking_status" value="current" />
+                  <span>Current</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-label optional-label">⚙️ Optional (Advanced)</div>
+          <div class="form-grid">
+            <div class="field-group">
+              <label for="cholesterol">Cholesterol <span class="unit">mg/dL</span></label>
+              <input type="number" id="cholesterol" name="cholesterol" placeholder="200" min="100" max="400" />
+            </div>
+            <div class="field-group">
+              <label for="glucose">Glucose <span class="unit">mg/dL</span></label>
+              <input type="number" id="glucose" name="glucose" placeholder="100" min="50" max="400" />
+            </div>
+            <div class="field-group">
+              <label for="physical_activity">Physical Activity <span class="unit">days/wk</span></label>
+              <input type="number" id="physical_activity" name="physical_activity" placeholder="3" min="0" max="7" />
+            </div>
+            <div class="field-group">
+              <label>Family History of HTN</label>
+              <div class="radio-group">
+                <label class="radio-option">
+                  <input type="radio" name="family_history" value="false" checked />
+                  <span>No</span>
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="family_history" value="true" />
+                  <span>Yes</span>
+                </label>
+              </div>
+            </div>
+            <div class="field-group">
+              <label>Diabetes</label>
+              <div class="radio-group">
+                <label class="radio-option">
+                  <input type="radio" name="diabetes" value="false" checked />
+                  <span>No</span>
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="diabetes" value="true" />
+                  <span>Yes</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="predict-btn" id="predictBtn">
+            <span class="btn-icon">🧠</span>
+            <span id="btnText">Analyse Risk</span>
+            <div class="btn-loader" id="btnLoader"></div>
+          </button>
+        </form>
+      </div>
+
+      <!-- RIGHT — Results -->
+      <div class="results-panel" id="resultsPanel">
+
+        <!-- Idle state -->
+        <div class="idle-state" id="idleState">
+          <div class="idle-icon">🩺</div>
+          <h3>Enter Patient Data</h3>
+          <p>Fill in the form and click <strong>Analyse Risk</strong> to run the 5-agent AI pipeline.</p>
+          <div class="pipeline-preview">
+            <div class="pp-step">👤 User Agent</div>
+            <div class="pp-arrow">↓</div>
+            <div class="pp-step">⚙️ Data Processing</div>
+            <div class="pp-arrow">↓</div>
+            <div class="pp-step">🕰️ Temporal (TFT)</div>
+            <div class="pp-arrow">↓</div>
+            <div class="pp-step">🤖 OIESGP Prediction</div>
+            <div class="pp-arrow">↓</div>
+            <div class="pp-step">📊 BP Status Agent</div>
+          </div>
+        </div>
+
+        <!-- Loading state -->
+        <div class="loading-state hidden" id="loadingState">
+          <div class="pipeline-steps" id="pipelineSteps">
+            <div class="ps-step" id="ps1"><span class="ps-icon">👤</span><span>User Agent — Validating input…</span><span class="ps-spin"></span></div>
+            <div class="ps-step" id="ps2"><span class="ps-icon">⚙️</span><span>Data Processing — GMR + GMM…</span><span class="ps-spin"></span></div>
+            <div class="ps-step" id="ps3"><span class="ps-icon">🕰️</span><span>Temporal Agent — TFT embeddings…</span><span class="ps-spin"></span></div>
+            <div class="ps-step" id="ps4"><span class="ps-icon">🤖</span><span>Prediction Agent — OIESGP + BO…</span><span class="ps-spin"></span></div>
+            <div class="ps-step" id="ps5"><span class="ps-icon">📊</span><span>BP Status Agent — Framingham…</span><span class="ps-spin"></span></div>
+          </div>
+        </div>
+
+        <!-- Results state -->
+        <div class="result-state hidden" id="resultState">
+          <!-- Risk Banner -->
+          <div class="risk-banner" id="riskBanner">
+            <div class="risk-left">
+              <div class="risk-label">Risk Level</div>
+              <div class="risk-value" id="riskValue">—</div>
+            </div>
+            <div class="risk-right">
+              <div class="risk-category" id="bpCategory">—</div>
+              <div class="risk-confidence" id="confidenceVal">—</div>
+            </div>
+          </div>
+
+          <!-- BP Values -->
+          <div class="bp-grid">
+            <div class="bp-card">
+              <div class="bp-label">Predicted Systolic</div>
+              <div class="bp-value" id="sbpVal">—</div>
+              <div class="bp-unit">mmHg</div>
+            </div>
+            <div class="bp-card">
+              <div class="bp-label">Predicted Diastolic</div>
+              <div class="bp-value" id="dbpVal">—</div>
+              <div class="bp-unit">mmHg</div>
+            </div>
+            <div class="bp-card">
+              <div class="bp-label">Framingham Score</div>
+              <div class="bp-value" id="framVal">—</div>
+              <div class="bp-unit">10-yr CVD risk %</div>
+            </div>
+          </div>
+
+          <!-- Chart -->
+          <div class="chart-area">
+            <canvas id="radarChart" height="220"></canvas>
+          </div>
+
+          <!-- Recommendations -->
+          <div class="recs-section">
+            <h4>🩺 Clinical Recommendations</h4>
+            <ul class="recs-list" id="recsList"></ul>
+          </div>
+
+          <!-- Pipeline log toggle -->
+          <button class="log-toggle" onclick="toggleLog()">🔍 View Pipeline Log</button>
+          <div class="pipeline-log hidden" id="pipelineLog"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════ METRICS SECTION ════════════════════ -->
+  <section id="section-metrics" class="section">
+    <div class="metrics-grid">
+      <div class="card metrics-hero">
+        <h2>Model Performance Metrics</h2>
+        <p class="metrics-sub">OIESGP model evaluated on 20% hold-out of synthetic clinical dataset (n=2,000)</p>
+        <div class="metrics-badges">
+          <div class="metric-badge acc"><span>Accuracy</span><strong id="m-acc">—</strong></div>
+          <div class="metric-badge pre"><span>Precision</span><strong id="m-pre">—</strong></div>
+          <div class="metric-badge rec"><span>Recall</span><strong id="m-rec">—</strong></div>
+          <div class="metric-badge f1"><span>F1 Score</span><strong id="m-f1">—</strong></div>
+          <div class="metric-badge auc"><span>ROC-AUC</span><strong id="m-auc">—</strong></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Classification Metrics</h3>
+        <canvas id="metricsBar" height="200"></canvas>
+      </div>
+      <div class="card">
+        <h3>Regression Accuracy (BP Prediction)</h3>
+        <div class="reg-table" id="regTable"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════ ARCHITECTURE SECTION ════════════════════ -->
+  <section id="section-about" class="section">
+    <div class="arch-grid">
+      <div class="card arch-card">
+        <h2>System Architecture</h2>
+        <div class="arch-flow">
+          <div class="arch-box input-box">📋 Patient Data Input</div>
+          <div class="arch-arrow">▼</div>
+          <div class="arch-agent" style="--c:#6366f1">
+            <span class="aa-num">1</span>
+            <div><strong>User Agent</strong><br/><small>Data collection · Validation · Enrichment</small></div>
+          </div>
+          <div class="arch-arrow">▼</div>
+          <div class="arch-agent" style="--c:#8b5cf6">
+            <span class="aa-num">2</span>
+            <div><strong>Data Processing Agent</strong><br/><small>GMR (imputation) · GMM (outliers) · StandardScaler</small></div>
+          </div>
+          <div class="arch-arrow">▼</div>
+          <div class="arch-agent" style="--c:#a855f7">
+            <span class="aa-num">3</span>
+            <div><strong>Temporal Representation Agent</strong><br/><small>Temporal Fusion Transformer · LSTM · Attention</small></div>
+          </div>
+          <div class="arch-arrow">▼</div>
+          <div class="arch-agent" style="--c:#ec4899">
+            <span class="aa-num">4</span>
+            <div><strong>Prediction Agent</strong><br/><small>OIESGP (ESN + GP) · Bayesian Optimization</small></div>
+          </div>
+          <div class="arch-arrow">▼</div>
+          <div class="arch-agent" style="--c:#f43f5e">
+            <span class="aa-num">5</span>
+            <div><strong>BP Status Agent</strong><br/><small>Framingham Risk Score · AHA/ACC Classification</small></div>
+          </div>
+          <div class="arch-arrow">▼</div>
+          <div class="arch-box output-box">📊 Predicted BP · Risk Level · Recommendations</div>
+        </div>
+      </div>
+
+      <div class="card tech-card">
+        <h2>Tech Stack</h2>
+        <div class="tech-list">
+          <div class="tech-item"><span class="tech-icon">🐍</span><div><strong>Python 3.10+</strong><br/><small>Core language</small></div></div>
+          <div class="tech-item"><span class="tech-icon">⚡</span><div><strong>FastAPI</strong><br/><small>Async REST API backend</small></div></div>
+          <div class="tech-item"><span class="tech-icon">🔥</span><div><strong>PyTorch</strong><br/><small>TFT — Temporal Fusion Transformer</small></div></div>
+          <div class="tech-item"><span class="tech-icon">🧪</span><div><strong>Scikit-learn + SciPy</strong><br/><small>GMM, GMR, Ridge regression</small></div></div>
+          <div class="tech-item"><span class="tech-icon">🎯</span><div><strong>Bayesian Optimization</strong><br/><small>ESN/GP hyperparameter tuning</small></div></div>
+          <div class="tech-item"><span class="tech-icon">🍃</span><div><strong>MongoDB</strong><br/><small>Patient record persistence</small></div></div>
+          <div class="tech-item"><span class="tech-icon">📊</span><div><strong>Chart.js</strong><br/><small>Interactive visualisations</small></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<script src="js/api.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
